@@ -1,0 +1,100 @@
+// AI-Driven Learning Platform - PostgreSQL schema (Prisma ORM)
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  user
+  admin
+}
+
+enum DifficultyLevel {
+  beginner
+  intermediate
+  advanced
+}
+
+enum AiProvider {
+  openai
+  mock
+}
+
+model User {
+  id           String    @id @default(uuid())
+  name         String    @db.VarChar(60)
+  phone        String    @unique @db.VarChar(16)
+  role         UserRole  @default(user)
+  email        String?   @unique
+  passwordHash String?   @map("password_hash")
+  createdAt    DateTime  @default(now()) @map("created_at")
+
+  prompts Prompt[]
+
+  @@index([createdAt])
+  @@map("users")
+}
+
+model Category {
+  id          String   @id @default(uuid())
+  name        String   @unique @db.VarChar(80)
+  slug        String   @unique @db.VarChar(80)
+  description String?
+  icon        String?
+  createdAt   DateTime @default(now()) @map("created_at")
+
+  subCategories SubCategory[]
+  prompts       Prompt[]
+
+  @@map("categories")
+}
+
+model SubCategory {
+  id         String   @id @default(uuid())
+  name       String   @db.VarChar(80)
+  categoryId String   @map("category_id")
+  slug       String   @db.VarChar(80)
+  createdAt  DateTime @default(now()) @map("created_at")
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+  prompts  Prompt[]
+
+  @@unique([categoryId, name])
+  @@unique([categoryId, slug])
+  @@index([categoryId])
+  @@map("sub_categories")
+}
+
+model Prompt {
+  id             String          @id @default(uuid())
+  userId         String          @map("user_id")
+  categoryId     String          @map("category_id")
+  subCategoryId  String          @map("sub_category_id")
+  prompt         String          @db.Text
+  response       String          @db.Text
+  difficultyLevel DifficultyLevel @default(beginner) @map("difficulty_level")
+  aiProvider     AiProvider      @map("ai_provider")
+  aiModel        String          @map("ai_model") @db.VarChar(60)
+  isFallback     Boolean         @default(false) @map("is_fallback")
+  fallbackReason String?         @map("fallback_reason") @db.VarChar(40)
+  tokensUsed     Int?            @map("tokens_used")
+  latencyMs      Int             @map("latency_ms")
+  isFavorite     Boolean         @default(false) @map("is_favorite")
+  createdAt      DateTime        @default(now()) @map("created_at")
+
+  user        User        @relation(fields: [userId], references: [id], onDelete: Cascade)
+  category    Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
+  subCategory SubCategory @relation(fields: [subCategoryId], references: [id], onDelete: Restrict)
+
+  @@index([userId, createdAt(sort: Desc)])
+  @@index([categoryId])
+  @@index([subCategoryId])
+  @@index([createdAt(sort: Desc)])
+  @@index([aiProvider])
+  @@map("prompts")
+}

@@ -1,0 +1,110 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    @apply antialiased;
+  }
+  body {
+    @apply bg-slate-50 text-slate-900 dark:bg-slate-950 dark:text-slate-100 font-sans;
+  }
+  /* BiDi hygiene: code blocks and technical strings are LTR */
+  pre code,
+  .ltr {
+    direction: ltr;
+    text-align: left;
+    unicode-bidi: embed;
+  }
+}
+
+@layer components {
+  .card {
+    @apply rounded-2xl border border-slate-200 bg-white shadow-sm dark:border-slate-800 dark:bg-slate-900;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl bg-primary-600 px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-primary-700 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:focus:ring-offset-slate-950;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm font-medium text-slate-700 transition hover:bg-slate-50 focus:outline-none focus:ring-2 focus:ring-primary-500 focus:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-200 dark:hover:bg-slate-800 dark:focus:ring-offset-slate-950;
+  }
+  .input {
+    @apply w-full rounded-xl border border-slate-300 bg-white px-4 py-2.5 text-sm text-slate-900 placeholder-slate-400 transition focus:border-primary-500 focus:outline-none focus:ring-2 focus:ring-primary-500/30 disabled:opacity-60 dark:border-slate-700 dark:bg-slate-900 dark:text-slate-100 dark:placeholder-slate-500;
+  }
+  .label {
+    @apply mb-1.5 block text-sm font-medium text-slate-700 dark:text-slate-300;
+  }
+  .field-error {
+    @apply mt-1.5 text-xs text-red-600 dark:text-red-400;
+  }
+  .skeleton {
+    @apply animate-pulse rounded-lg bg-slate-200 dark:bg-slate-800;
+  }
+}
+
+/* Markdown lesson content styling */
+.lesson-markdown h2 {
+  @apply mt-6 mb-3 text-xl font-bold text-slate-900 first:mt-0 dark:text-slate-100;
+}
+.lesson-markdown h3 {
+  @apply mt-4 mb-2 text-lg font-semibold dark:text-slate-100;
+}
+.lesson-markdown p {
+  @apply mb-3 leading-7 text-slate-700 dark:text-slate-300;
+}
+.lesson-markdown ul,
+.lesson-markdown ol {
+  @apply mb-3 space-y-1.5 pe-5;
+}
+.lesson-markdown li {
+  @apply list-outside leading-7 text-slate-700 dark:text-slate-300;
+}
+.lesson-markdown ul li {
+  @apply list-disc;
+}
+.lesson-markdown ol li {
+  @apply list-decimal;
+}
+.lesson-markdown strong {
+  @apply font-bold text-slate-900 dark:text-slate-100;
+}
+.lesson-markdown pre {
+  @apply my-4 overflow-x-auto rounded-xl bg-slate-900 p-4 text-sm shadow-inner;
+}
+.lesson-markdown pre code {
+  @apply font-mono text-slate-100 leading-6;
+}
+.lesson-markdown code:not(pre code) {
+  @apply rounded-md bg-slate-100 px-1.5 py-0.5 font-mono text-[0.85em] text-teal-700 dark:bg-slate-800 dark:text-teal-400;
+}
+.lesson-markdown blockquote {
+  @apply border-s-4 border-teal-500 bg-teal-50 px-4 py-2 text-slate-700 dark:bg-slate-800/60 dark:text-slate-300;
+}
+
+/* Print styles: clean PDF export of lessons */
+@media print {
+  body {
+    background: white !important;
+    color: black !important;
+  }
+  .no-print,
+  header,
+  nav,
+  aside,
+  button {
+    display: none !important;
+  }
+  .print-area,
+  .lesson-markdown {
+    max-width: 100% !important;
+    box-shadow: none !important;
+    border: none !important;
+  }
+  .lesson-markdown pre {
+    background: #f3f4f6 !important;
+    color: #111827 !important;
+  }
+  .lesson-markdown pre code {
+    color: #111827 !important;
+  }
+}

@@ -24,7 +24,6 @@ export type Env = z.infer<typeof envSchema>;
 let cachedEnv: Env | null = null;
 
 export function loadEnv(): Env {
-  if (cachedEnv) return cachedEnv;
   // eslint-disable-next-line @typescript-eslint/no-var-requires
   require('dotenv').config();
   const parsed = envSchema.safeParse(process.env);
@@ -43,5 +42,8 @@ export function loadEnv(): Env {
 }
 
 export function getEnv(): Env {
-  return cachedEnv ?? loadEnv();
+  if (!cachedEnv) return loadEnv();
+  // Re-read on demand so test-driven env changes (e.g. OPENAI_API_KEY) are visible
+  cachedEnv = envSchema.parse(process.env) as Env;
+  return cachedEnv;
 }
